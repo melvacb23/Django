@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cliente CRUD Aprendices</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f8;
+      margin: 0;
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #222;
+    }
+
+    .contenedor {
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .bloque {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    input {
+      padding: 10px;
+      margin: 6px 0;
+      width: 100%;
+      max-width: 350px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background: #f0f4ff;
+    }
+
+    .detalle p {
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <h1>Cliente Externo - CRUD de Aprendices</h1>
+
+    <div class="bloque">
+      <h2>1. Listado de registros (GetAll)</h2>
+      <button onclick="listarAprendices()">Actualizar listado</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Correo</th>
+            <th>Teléfono</th>
+            <th>Activo</th>
+          </tr>
+        </thead>
+        <tbody id="tablaAprendices">
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bloque">
+      <h2>2. Buscar registro por ID (GetById)</h2>
+      <input type="number" id="idBuscar" placeholder="Ingrese el ID del aprendiz">
+      <br>
+      <button onclick="buscarAprendiz()">Consultar</button>
+
+      <div class="detalle" id="detalleAprendiz"></div>
+    </div>
+
+    <div class="bloque">
+      <h2>3. Registrar nuevo recurso (POST)</h2>
+      <input type="text" id="nombre" placeholder="Nombre">
+      <input type="text" id="apellido" placeholder="Apellido">
+      <input type="email" id="correo" placeholder="Correo">
+      <input type="text" id="telefono" placeholder="Teléfono">
+      <br>
+      <button onclick="crearAprendiz()">Crear registro</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "/api/aprendices/";
+
+    function listarAprendices() {
+      fetch(API_URL)
+        .then(response => response.json())
+        .then(data => {
+          const tabla = document.getElementById("tablaAprendices");
+          tabla.innerHTML = "";
+
+          data.forEach(aprendiz => {
+            tabla.innerHTML += `
+              <tr>
+                <td>${aprendiz.id}</td>
+                <td>${aprendiz.nombre}</td>
+                <td>${aprendiz.apellido}</td>
+                <td>${aprendiz.correo}</td>
+                <td>${aprendiz.telefono}</td>
+                <td>${aprendiz.activo}</td>
+              </tr>
+            `;
+          });
+        })
+        .catch(error => console.log("Error al listar:", error));
+    }
+
+    function buscarAprendiz() {
+      const id = document.getElementById("idBuscar").value;
+
+      fetch(API_URL + id + "/")
+        .then(response => {
+          if (!response.ok) {
+            throw new Error("No encontrado");
+          }
+          return response.json();
+        })
+        .then(data => {
+          document.getElementById("detalleAprendiz").innerHTML = `
+            <p><strong>ID:</strong> ${data.id}</p>
+            <p><strong>Nombre:</strong> ${data.nombre}</p>
+            <p><strong>Apellido:</strong> ${data.apellido}</p>
+            <p><strong>Correo:</strong> ${data.correo}</p>
+            <p><strong>Teléfono:</strong> ${data.telefono}</p>
+            <p><strong>Activo:</strong> ${data.activo}</p>
+          `;
+        })
+        .catch(error => {
+          document.getElementById("detalleAprendiz").innerHTML =
+            "<p>No se encontró el aprendiz.</p>";
+        });
+    }
+
+    function crearAprendiz() {
+      const aprendiz = {
+        nombre: document.getElementById("nombre").value,
+        apellido: document.getElementById("apellido").value,
+        correo: document.getElementById("correo").value,
+        telefono: document.getElementById("telefono").value,
+        activo: true
+      };
+
+      fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(aprendiz)
+      })
+        .then(response => response.json())
+        .then(data => {
+          alert("Aprendiz creado correctamente");
+          listarAprendices();
+
+          document.getElementById("nombre").value = "";
+          document.getElementById("apellido").value = "";
+          document.getElementById("correo").value = "";
+          document.getElementById("telefono").value = "";
+        })
+        .catch(error => console.log("Error al crear:", error));
+    }
+
+    window.onload = listarAprendices;
+  </script>
+</body>
+</html>

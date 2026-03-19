@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>CRUD Aprendices</title>
+</head>
+<body>
+  <h1>CRUD de Aprendices</h1>
+
+  <h2>Listar aprendices</h2>
+  <button onclick="listarAprendices()">Mostrar aprendices</button>
+  <ul id="lista"></ul>
+
+  <h2>Buscar aprendiz por ID</h2>
+  <input type="number" id="idBuscar" placeholder="Ingrese ID">
+  <button onclick="buscarAprendiz()">Buscar</button>
+  <div id="detalle"></div>
+
+  <h2>Registrar aprendiz</h2>
+  <input type="text" id="nombre" placeholder="Nombre"><br><br>
+  <input type="text" id="apellido" placeholder="Apellido"><br><br>
+  <input type="email" id="correo" placeholder="Correo"><br><br>
+  <input type="text" id="telefono" placeholder="Teléfono"><br><br>
+  <button onclick="crearAprendiz()">Guardar</button>
+
+  <script>
+    const url = "http://127.0.0.1:8000/api/aprendices/";
+
+    function listarAprendices() {
+      fetch(url)
+        .then(response => response.json())
+        .then(data => {
+          let lista = document.getElementById("lista");
+          lista.innerHTML = "";
+
+          data.forEach(aprendiz => {
+            let item = document.createElement("li");
+            item.textContent = aprendiz.id + " - " + aprendiz.nombre + " " + aprendiz.apellido;
+            lista.appendChild(item);
+          });
+        })
+        .catch(error => console.log(error));
+    }
+
+    function buscarAprendiz() {
+      let id = document.getElementById("idBuscar").value;
+
+      fetch(url + id + "/")
+        .then(response => response.json())
+        .then(data => {
+          let detalle = document.getElementById("detalle");
+          detalle.innerHTML =
+            "<p>ID: " + data.id + "</p>" +
+            "<p>Nombre: " + data.nombre + "</p>" +
+            "<p>Apellido: " + data.apellido + "</p>" +
+            "<p>Correo: " + data.correo + "</p>" +
+            "<p>Teléfono: " + data.telefono + "</p>" +
+            "<p>Activo: " + data.activo + "</p>";
+        })
+        .catch(error => console.log(error));
+    }
+
+    function crearAprendiz() {
+      let aprendiz = {
+        nombre: document.getElementById("nombre").value,
+        apellido: document.getElementById("apellido").value,
+        correo: document.getElementById("correo").value,
+        telefono: document.getElementById("telefono").value,
+        activo: true
+      };
+
+      fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(aprendiz)
+      })
+        .then(response => response.json())
+        .then(data => {
+          alert("Aprendiz guardado correctamente");
+          console.log(data);
+        })
+        .catch(error => console.log(error));
+    }
+  </script>
+</body>
+</html>
